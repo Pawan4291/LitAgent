@@ -29,6 +29,39 @@ const QUICK_COMMANDS = [
 export default function ChatInput({ onSend, isLoading, isConnected, onClearHistory, hasMessages, templates, walletAddress, onTemplateSaved }: ChatInputProps) {
   const [input, setInput] = useState('');
   const [showQuick, setShowQuick] = useState(false);
+  const [listening, setListening] = useState(false);
+
+  const recRef = useRef<any>(null);
+
+  const handleVoice = () => {
+    const SR = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
+    if (!SR) return alert('Voice input is not supported in this browser. Try Chrome.');
+    if (recRef.current) return recRef.current.stop(); // click again to send now
+    const rec = new SR();
+    let text = '';
+    let timer: number | undefined;
+    rec.lang = 'en-US';
+    rec.continuous = true;
+    rec.interimResults = true;
+    rec.onresult = (e: any) => {
+      text = Array.from(e.results).map((r: any) => r[0].transcript).join('');
+      setInput(text);
+      clearTimeout(timer);
+      timer = window.setTimeout(() => rec.stop(), 2000);
+    };
+    rec.onend = () => {
+      clearTimeout(timer);
+      recRef.current = null;
+      setListening(false);
+      if (text.trim() && !isLoading) {
+        onSend(text.trim());
+        setInput('');
+      }
+    };
+    recRef.current = rec;
+    setListening(true);
+    rec.start();
+  };
 
   const handleSaveTemplate = async () => {
     if (!input.trim() || !walletAddress) return;
@@ -183,8 +216,9 @@ export default function ChatInput({ onSend, isLoading, isConnected, onClearHisto
             <BookmarkPlus className="w-4 h-4" />
           </button>
           <button
-            className="p-2 rounded-xl text-slate-400 hover:text-blue-500 hover:bg-blue-50 transition-all"
-            title="Voice input (coming soon)"
+            onClick={handleVoice}
+            className={`p-2 rounded-xl hover:bg-blue-50 transition-all ${listening ? 'text-red-500 animate-pulse' : 'text-slate-400 hover:text-blue-500'}`}
+            title="Voice input"
           >
             <Mic className="w-4 h-4" />
           </button>
