@@ -27,7 +27,7 @@ export function contactCommand(message: string): string | null {
     saveContacts(left);
     return `🗑️ Deleted **${name}**.`;
   }
-  if (/^(show|list|my)( my)? contacts$/i.test(text)) {
+  if (/^(?:(?:show|list|view|open|see)(?: me)?(?: all)?(?: my)? |my )contacts?(?: list| book)?$/i.test(text)) {
     const list = getContacts();
     if (!list.length) return '📇 No contacts yet. Type: *save contact Rahul 0x...*';
     return list.map(c => `📇 **${c.name}**: \`${c.address}\``).join('\n');
