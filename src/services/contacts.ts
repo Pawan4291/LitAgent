@@ -1,11 +1,11 @@
-export interface Contact { name: string; address: string; }
+export interface Contact { name: string; address: string; note?: string; }
 const KEY = 'litagent_contacts';
 
 export function getContacts(): Contact[] {
   try { return JSON.parse(localStorage.getItem(KEY) || '[]'); } catch { return []; }
 }
 
-const store = (list: Contact[]) => localStorage.setItem(KEY, JSON.stringify(list));
+export const saveContacts = (list: Contact[]) => localStorage.setItem(KEY, JSON.stringify(list));
 const same = (a: string, b: string) => a.toLowerCase() === b.toLowerCase();
 
 export const nameFor = (address: string) => getContacts().find(c => same(c.address, address))?.name;
@@ -16,7 +16,7 @@ export function contactCommand(message: string): string | null {
   let m = text.match(/^(?:save|add) contact (\S+) (0x[a-fA-F0-9]{40})$/i);
   if (m) {
     const [, name, address] = m;
-    store([...getContacts().filter(c => !same(c.name, name)), { name, address }]);
+    saveContacts([...getContacts().filter(c => !same(c.name, name)), { name, address }]);
     return `📇 Saved **${name}**: \`${address}\``;
   }
   m = text.match(/^(?:delete|remove) contact (\S+)$/i);
@@ -24,7 +24,7 @@ export function contactCommand(message: string): string | null {
     const name = m[1];
     const left = getContacts().filter(c => !same(c.name, name));
     if (left.length === getContacts().length) return `❌ No contact called **${name}**.`;
-    store(left);
+    saveContacts(left);
     return `🗑️ Deleted **${name}**.`;
   }
   if (/^(show|list|my)( my)? contacts$/i.test(text)) {

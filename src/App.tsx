@@ -5,6 +5,7 @@ import Home from './pages/Home';
 import History from './pages/History';
 import Automations from './pages/Automations';
 import Settings from './pages/Settings';
+import Contacts from './pages/Contacts';
 import { WalletProvider } from './components/WalletContext';
 import Landing from './pages/Landing';
 import SplitClaim from './pages/SplitClaim';
@@ -137,6 +138,7 @@ export default function App() {
   <Route path="/app" element={<Home />} />
   <Route path="/history" element={<History />} />
   <Route path="/automations" element={<Automations />} />
+  <Route path="/contacts" element={<Contacts />} />
   <Route path="/settings" element={<Settings />} />
   <Route path="/split/:id" element={<SplitClaim />} />
 </Routes>

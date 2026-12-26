@@ -1,6 +1,6 @@
 import { NavLink } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { MessageSquare, Clock, History, Settings, Zap } from 'lucide-react';
+import { MessageSquare, Clock, History, Settings, BookUser } from 'lucide-react';
 import WalletConnect from './WalletConnect';
 import LiveTicker from './LiveTicker';
 
@@ -8,6 +8,7 @@ const NAV_ITEMS = [
   { to: '/app', label: 'Chat', icon: MessageSquare },
   { to: '/history', label: 'History', icon: History },
   { to: '/automations', label: 'Automate', icon: Clock },
+  { to: '/contacts', label: 'Contacts', icon: BookUser },
   { to: '/settings', label: 'Settings', icon: Settings },
 ];
 
@@ -94,7 +95,7 @@ export default function Navbar() {
             {({ isActive }) => (
               <motion.div
                 whileTap={{ scale: 0.9 }}
-                className={`flex flex-col items-center gap-1 px-4 py-2 rounded-xl transition-all ${
+                className={`flex flex-col items-center gap-1 px-2 py-2 rounded-xl transition-all ${
                   isActive ? 'text-blue-600' : 'text-slate-400'
                 }`}
               >
