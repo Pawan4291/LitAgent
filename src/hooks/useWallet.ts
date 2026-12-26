@@ -24,14 +24,14 @@ export function useWallet() {
     error: null,
   });
 
-  const lastBalanceFetch = useRef<number>(0);
+  const lastBalanceFetch = useRef({ address: '', time: 0 });
 
 const [lowBalanceThreshold, setLowBalanceThreshold] = useState<number>(0);
 
 const updateBalance = useCallback(async (address: string) => {
   const now = Date.now();
-  if (now - lastBalanceFetch.current < 30000) return; // 30 sec throttle
-  lastBalanceFetch.current = now;
+  if (lastBalanceFetch.current.address === address && now - lastBalanceFetch.current.time < 30000) return; // 30 sec throttle
+  lastBalanceFetch.current = { address, time: now };
   const bal = await getBalance(address);
   setState((prev) => ({ ...prev, balance: bal }));
 
@@ -115,6 +115,7 @@ await registerWallet(account); // ← add here
       } else {
         setState((prev) => ({ ...prev, account: accounts[0] }));
         updateBalance(accounts[0]);
+        registerWallet(accounts[0]);
       }
     };
 

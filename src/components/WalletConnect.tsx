@@ -2,6 +2,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Wallet, ChevronDown, Copy, ExternalLink, LogOut, Zap, AlertTriangle } from 'lucide-react';
 import { useState } from 'react';
 import { useWalletContext } from './WalletContext';
+import WalletList from './WalletList';
 import { truncateAddress, switchToLitVM } from '../services/ethers';
 import { LITVM_CHAIN } from '../config/litvm';
 
@@ -109,6 +110,8 @@ export default function WalletConnect() {
                 <span className="text-sm text-purple-600">zkLTC</span>
               </p>
             </div>
+
+            <WalletList account={account || ''} />
 
             <div className="p-2">
               {!isCorrectChain && (
