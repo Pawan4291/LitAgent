@@ -22,7 +22,7 @@ export default function NetworkStatus() {
     const fetch = async () => {
       try {
         const { ethers } = await import('ethers');
-        const provider = new ethers.JsonRpcProvider('https://liteforge.rpc.caldera.xyz/http');
+        const provider = new ethers.JsonRpcProvider('https://rpc.testnet.liteforge.zeeve.net');
         const [block, fee] = await Promise.all([
           provider.getBlockNumber(),
           provider.getFeeData(),

@@ -12,7 +12,7 @@ async function getWallets() {
   return data.result || [];
 }
 
-const provider = new ethers.JsonRpcProvider('https://liteforge.rpc.caldera.xyz/http');
+const provider = new ethers.JsonRpcProvider('https://rpc.testnet.liteforge.zeeve.net');
 const wallet = new ethers.Wallet(process.env.PRIVATE_KEY, provider);
 
 const CONTRACT = '0xA4Cf50f8B85e4C4d0459F6CBE11D6D51568B89D7';

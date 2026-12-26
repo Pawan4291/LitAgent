@@ -120,7 +120,7 @@ export default function Automations() {
       const withIndex = Array.from(j).map((job: any, i: number) => ({ job, originalIndex: i }));
       withIndex.sort((a: any, b: any) => (b.job.active ? 1 : 0) - (a.job.active ? 1 : 0));
       setOnChainJobs(withIndex);
-      const provider = new ethers.JsonRpcProvider('https://liteforge.rpc.caldera.xyz/http');
+      const provider = new ethers.JsonRpcProvider('https://rpc.testnet.liteforge.zeeve.net');
       const bal = await provider.getBalance(import.meta.env.VITE_SCHEDULER_CONTRACT);
       setContractBalance(ethers.formatEther(bal));
     } catch (e) {

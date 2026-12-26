@@ -15,7 +15,7 @@ export default function LiveTicker() {
     const fetchData = async () => {
       try {
         const { ethers } = await import('ethers');
-        const provider = new ethers.JsonRpcProvider('https://liteforge.rpc.caldera.xyz/http');
+        const provider = new ethers.JsonRpcProvider('https://rpc.testnet.liteforge.zeeve.net');
         const block = await provider.getBlockNumber();
         setBlockNum(block);
         const fee = await provider.getFeeData();

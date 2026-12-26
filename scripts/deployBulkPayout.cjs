@@ -15,7 +15,7 @@ const output = JSON.parse(solc.compile(JSON.stringify(input)));
 const contract = output.contracts['BulkPayout.sol']['BulkPayout'];
 
 async function main() {
-  const provider = new ethers.JsonRpcProvider('https://liteforge.rpc.caldera.xyz/http');
+  const provider = new ethers.JsonRpcProvider('https://rpc.testnet.liteforge.zeeve.net');
   const wallet = new ethers.Wallet(process.env.PRIVATE_KEY, provider);
 
   const factory = new ethers.ContractFactory(contract.abi, contract.evm.bytecode.object, wallet);

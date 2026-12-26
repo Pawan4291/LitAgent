@@ -1,6 +1,6 @@
 import { ethers } from 'ethers';
 
-const RPC_URL = 'https://liteforge.rpc.caldera.xyz/http';
+const RPC_URL = 'https://rpc.testnet.liteforge.zeeve.net';
 const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
 
 const SCHEDULER_ABI = [

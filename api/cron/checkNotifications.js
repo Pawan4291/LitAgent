@@ -62,7 +62,7 @@ export default async function handler(req, res) {
 
       if (prefs.lowBalanceThreshold > 0) {
         try {
-          const balRes = await fetch('https://liteforge.rpc.caldera.xyz/http', {
+          const balRes = await fetch('https://rpc.testnet.liteforge.zeeve.net', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ jsonrpc: '2.0', method: 'eth_getBalance', params: [owner, 'latest'], id: 1 }),

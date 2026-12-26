@@ -3,7 +3,7 @@ export const LITVM_CHAIN = {
   chainId: "0x1159", // 4441 in decimal
   chainIdDecimal: 4441,
   chainName: "LitVM LiteForge Testnet",
-  rpcUrl: "https://liteforge.rpc.caldera.xyz/http",
+  rpcUrl: "https://rpc.testnet.liteforge.zeeve.net",
   rpcWs: "wss://liteforge.rpc.caldera.xyz/ws",
   explorerUrl: "https://liteforge.explorer.caldera.xyz",
   faucetUrl: "https://liteforge.hub.caldera.xyz/",
