@@ -20,6 +20,7 @@ import { sendZkLTC, estimateGas, isValidAddress } from '../services/ethers';
 import { addJob, parseScheduleToMs, isRecurring } from '../services/scheduler';
 import { STORAGE_KEYS } from '../config/constants';
 import { AgentAction } from '../services/claude';
+import { contactCommand, applyContacts } from '../services/contacts';
 import { getTemplates, TemplateRecord } from '../services/templates';
 import ReminderModal from '../components/ReminderModal';
 import { createReminder, getReminders, snoozeReminder, ReminderRecord } from '../services/reminders';
@@ -54,7 +55,7 @@ export default function Home() {
   const [showOnboarding, setShowOnboarding] = useState(false);
   const [onboardingStep, setOnboardingStep] = useState(0);
  const wallet = useWalletContext();
-  const { messages, isThinking, processMessage, addAgentMessage, clearHistory } = useAgent();
+  const { messages, isThinking, processMessage, addUserMessage, addAgentMessage, clearHistory } = useAgent();
   const { transactions, fetchTransactions } = useTransactions();
   const bottomRef = useRef<HTMLDivElement>(null);
   const [pendingAction, setPendingAction] = useState<AgentAction | null>(null);
@@ -139,7 +140,15 @@ export default function Home() {
     async (userMessage: string) => {
       if (!wallet.isConnected) return;
 
-     const action = await processMessage(userMessage, wallet.account || '', wallet.balance);
+      const contactReply = contactCommand(userMessage);
+      if (contactReply) {
+        addUserMessage(userMessage);
+        addAgentMessage(contactReply);
+        return;
+      }
+      const message = applyContacts(userMessage);
+
+      const action = await processMessage(message, wallet.account || '', wallet.balance);
       if (!action) return;
 
       const isScheduleIntent = /every|daily|weekly|monthly|recurring|repeat|schedule|automate/i.test(userMessage);
@@ -175,6 +184,11 @@ export default function Home() {
             addAgentMessage("❌ I need both a **recipient address** and an **amount** to send. Try: *'Send 0.1 zkLTC to 0x...'*");
             return;
           }
+          // never send to an address that is not in the message
+          if (!message.toLowerCase().includes(action.to.toLowerCase())) {
+            addAgentMessage("❌ I couldn't find that name or address. Type *show contacts* to check.");
+            return;
+          }
           if (!isValidAddress(action.to)) {
             addAgentMessage(`❌ That address doesn't look valid: \`${action.to}\`. Please double-check.`);
             return;
@@ -194,7 +208,7 @@ export default function Home() {
           setTxResult(null);
 
          const isTrusted = (settings.whitelist || []).includes(action.to.toLowerCase());
-if (settings.requireConfirm !== false && !isTrusted) {
+if (message !== userMessage || (settings.requireConfirm !== false && !isTrusted)) {
   setShowConfirm(true);
 } else {
   await executeAction(action);

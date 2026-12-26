@@ -1,6 +1,7 @@
 import { motion, AnimatePresence } from 'framer-motion';
 import { AlertTriangle, CheckCircle, X, Send, Loader2, ExternalLink } from 'lucide-react';
 import { AgentAction } from '../services/claude';
+import { nameFor } from '../services/contacts';
 import { LITVM_CHAIN } from '../config/litvm';
 
 interface ConfirmModalProps {
@@ -112,8 +113,9 @@ export default function ConfirmModal({
                       {action?.to && (
                         <div className="flex justify-between items-center">
                           <span className="text-sm text-slate-500">To</span>
-                          <span className="text-sm font-mono font-semibold text-slate-700">
-                            {action.to.slice(0, 8)}...{action.to.slice(-6)}
+                          <span className="text-sm font-mono font-semibold text-slate-700 text-right break-all pl-4">
+                            {nameFor(action.to) && <span className="block">{nameFor(action.to)}</span>}
+                            <span className="text-xs">{action.to}</span>
                           </span>
                         </div>
                       )}
