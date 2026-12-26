@@ -78,6 +78,13 @@ export async function switchToLitVM(): Promise<boolean> {
         method: 'wallet_switchEthereumChain',
         params: [{ chainId: LITVM_CHAIN.chainId }],
       });
+      // ask users with the old RPC to update, once per browser
+      if (!localStorage.getItem('litagent_rpc_zeeve')) {
+        localStorage.setItem('litagent_rpc_zeeve', '1');
+        try {
+          await window.ethereum.request({ method: 'wallet_addEthereumChain', params: CHAIN_PARAMS });
+        } catch {}
+      }
       return true;
     } catch (switchError: any) {
       // Chain not added yet
