@@ -53,7 +53,8 @@ export default function ChatInput({ onSend, isLoading, isConnected, onClearHisto
       clearTimeout(timer);
       recRef.current = null;
       setListening(false);
-      if (text.trim() && !isLoading) {
+      const needsCheck = /\d|send|pay/i.test(text);
+      if (text.trim() && !needsCheck && !isLoading) {
         onSend(text.trim());
         setInput('');
       }
