@@ -40,7 +40,7 @@ export default function ChatInput({ onSend, isLoading, isConnected, onClearHisto
     const rec = new SR();
     let text = '';
     let timer: number | undefined;
-    rec.lang = 'en-US';
+    rec.lang = 'en-IN'; // better for Indian English accents
     rec.continuous = true;
     rec.interimResults = true;
     rec.onresult = (e: any) => {
