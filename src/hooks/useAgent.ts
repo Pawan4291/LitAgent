@@ -25,10 +25,6 @@ export function useAgent() {
   const [isThinking, setIsThinking] = useState(false);
   const [lastAction, setLastAction] = useState<AgentAction | null>(null);
 
-  const getApiKey = useCallback((): string => {
-  return import.meta.env.VITE_GROQ_API_KEY || '';
-}, []);
-
   const saveMessages = useCallback((msgs: ChatMessage[]) => {
     const trimmed = msgs.slice(-50); // Keep last 50
     localStorage.setItem(STORAGE_KEYS.CHAT_HISTORY, JSON.stringify(trimmed));
@@ -75,21 +71,11 @@ export function useAgent() {
   const processMessage = useCallback(
     
     async (userMessage: string, walletAddress?: string, balance?: string) => {
-      const apiKey = getApiKey();
-    
-      if (!apiKey) {
-        addAgentMessage(
-         '⚙️ Groq API key not found. Check your .env file has VITE_GROQ_API_KEY set.',
-          undefined
-        );
-        return null;
-      }
-
       addUserMessage(userMessage);
       setIsThinking(true);
 
       try {
-        const action = await parseUserIntent(userMessage, apiKey, walletAddress, balance);
+        const action = await parseUserIntent(userMessage, '', walletAddress, balance);
         setLastAction(action);
         setIsThinking(false);
         return action;
@@ -99,7 +85,7 @@ export function useAgent() {
         return null;
       }
     },
-    [getApiKey, addUserMessage, addAgentMessage]
+    [addUserMessage, addAgentMessage]
   );
 
   const clearHistory = useCallback(() => {

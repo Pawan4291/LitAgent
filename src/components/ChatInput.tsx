@@ -1,6 +1,7 @@
 import { useState, useRef, KeyboardEvent } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Send, Mic, Sparkles, ChevronDown, Trash2, Bookmark, BookmarkPlus } from 'lucide-react';
+import { startVoice } from '../services/voice';
 import { TemplateRecord, saveTemplate, deleteTemplate } from '../services/templates';
 
 interface ChatInputProps {
@@ -31,37 +32,28 @@ export default function ChatInput({ onSend, isLoading, isConnected, onClearHisto
   const [showQuick, setShowQuick] = useState(false);
   const [listening, setListening] = useState(false);
 
-  const recRef = useRef<any>(null);
+  const stopRef = useRef<(() => void) | null>(null);
+  const busyRef = useRef(false);
 
-  const handleVoice = () => {
-    const SR = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
-    if (!SR) return alert('Voice input is not supported in this browser. Try Chrome.');
-    if (recRef.current) return recRef.current.stop(); // click again to send now
-    const rec = new SR();
-    let text = '';
-    let timer: number | undefined;
-    rec.lang = 'en-IN'; // better for Indian English accents
-    rec.continuous = true;
-    rec.interimResults = true;
-    rec.onresult = (e: any) => {
-      text = Array.from(e.results).map((r: any) => r[0].transcript).join('');
-      setInput(text);
-      clearTimeout(timer);
-      timer = window.setTimeout(() => rec.stop(), 2000);
-    };
-    rec.onend = () => {
-      clearTimeout(timer);
-      recRef.current = null;
-      setListening(false);
-      const needsCheck = /\d|send|pay/i.test(text);
-      if (text.trim() && !needsCheck && !isLoading) {
-        onSend(text.trim());
-        setInput('');
-      }
-    };
-    recRef.current = rec;
-    setListening(true);
-    rec.start();
+  const handleVoice = async () => {
+    if (stopRef.current) return stopRef.current(); // click again to finish
+    if (busyRef.current || isLoading || !isConnected) return;
+    busyRef.current = true;
+    try {
+      stopRef.current = await startVoice((text, error) => {
+        stopRef.current = null;
+        busyRef.current = false;
+        setListening(false);
+        if (error) return alert(error);
+        // money commands and numbers wait for you to check them
+        if (/\d|send|pay/i.test(text)) setInput(text);
+        else if (text) onSend(text);
+      });
+      setListening(true);
+    } catch {
+      busyRef.current = false;
+      alert('Please allow microphone access.');
+    }
   };
 
   const handleSaveTemplate = async () => {

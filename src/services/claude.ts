@@ -1,5 +1,3 @@
-import { CLAUDE_API_URL, CLAUDE_MODEL, GROQ_API_KEY } from '../config/constants';
-
 export interface SplitRecipient {
   address: string;
   amount: string | null;
@@ -54,26 +52,14 @@ Response format:
 }`;
 
 async function callGroq(prompt: string, maxTokens = 512): Promise<string> {
-  const response = await fetch(CLAUDE_API_URL, {
+  const response = await fetch('/api/ai', {
     method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      'Authorization': `Bearer ${GROQ_API_KEY}`,
-    },
-    body: JSON.stringify({
-      model: CLAUDE_MODEL,
-      max_tokens: maxTokens,
-      messages: [{ role: 'user', content: prompt }],
-    }),
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ prompt, maxTokens }),
   });
-
-  if (!response.ok) {
-    const err = await response.json();
-    throw new Error(err.error?.message || 'Groq API error');
-  }
-
-  const data = await response.json();
-  return data.choices[0]?.message?.content || '{}';
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(data.error || 'AI is unavailable. Please try again.');
+  return data.text || '{}';
 }
 
 export async function parseUserIntent(
