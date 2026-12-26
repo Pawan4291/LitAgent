@@ -47,8 +47,8 @@ export default function ChatInput({ onSend, isLoading, isConnected, onClearHisto
         if (error) return alert(error);
         // money commands and numbers wait for you to check them
         if (/\d|send|pay/i.test(text)) setInput(text);
-        else if (text) onSend(text);
-      });
+        else if (text) { setInput(''); onSend(text); }
+      }, setInput);
       setListening(true);
     } catch {
       busyRef.current = false;

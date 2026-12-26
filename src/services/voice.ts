@@ -1,7 +1,9 @@
 import { getContacts } from './contacts';
 
 // Records until 2 seconds of silence, then returns the text from Groq Whisper
-export async function startVoice(onDone: (text: string, error?: string) => void): Promise<() => void> {
+export async function startVoice(onDone: (text: string, error?: string) => void, onLive?: (text: string) => void): Promise<() => void> {
+  const SR = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
+  const preview = SR ? new SR() : null;
   const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
   const recorder = new MediaRecorder(stream);
   const context = new AudioContext();
@@ -26,6 +28,7 @@ export async function startVoice(onDone: (text: string, error?: string) => void)
   recorder.ondataavailable = e => chunks.push(e.data);
   recorder.onstop = async () => {
     clearInterval(timer);
+    if (preview) { preview.onresult = null; preview.abort(); }
     stream.getTracks().forEach(t => t.stop());
     context.close();
     if (!heard) return onDone('', "I didn't hear anything.");
@@ -53,5 +56,11 @@ export async function startVoice(onDone: (text: string, error?: string) => void)
   };
 
   recorder.start();
+  if (preview) {
+    preview.continuous = true;
+    preview.interimResults = true;
+    preview.onresult = (e: any) => onLive?.(Array.from(e.results).map((r: any) => r[0].transcript).join(''));
+    preview.start();
+  }
   return stop;
 }
