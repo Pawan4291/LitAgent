@@ -78,16 +78,16 @@ export async function sendZkLTC(
   }
 }
 
-export async function estimateGas(_to: string, _amount: string): Promise<string> {
+// live network fee for a plain transfer; returns '' if it cannot be estimated
+export async function estimateGas(to: string, _amount: string): Promise<string> {
   try {
-    const provider = getRpcProvider();
-    const feeData = await provider.getFeeData();
-    const gasLimit = 21000n;
-    const gasPrice = feeData.gasPrice || 0n;
-    const estimatedGas = gasLimit * gasPrice;
-    return ethers.formatEther(estimatedGas);
+    const [gas, price] = await Promise.all([
+      rpcRead('eth_estimateGas', [{ to }]),
+      rpcRead('eth_gasPrice', []),
+    ]);
+    return ethers.formatEther(BigInt(gas) * BigInt(price));
   } catch {
-    return '0.000021';
+    return '';
   }
 }
 

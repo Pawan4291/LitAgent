@@ -1,4 +1,6 @@
+import { useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
+import { estimateGas } from '../services/ethers';
 import { AlertTriangle, CheckCircle, X, Send, Loader2, ExternalLink } from 'lucide-react';
 import { AgentAction } from '../services/claude';
 import { nameFor } from '../services/contacts';
@@ -23,6 +25,22 @@ export default function ConfirmModal({
   onConfirm,
   onCancel,
 }: ConfirmModalProps) {
+  const [liveGas, setLiveGas] = useState('');
+  const to = action?.to;
+  const amount = action?.amount;
+
+  // refresh the fee every 15 seconds while the user is reviewing
+  useEffect(() => {
+    setLiveGas('');
+    if (!isOpen || !to || !amount || txResult || isExecuting) return;
+    let stopped = false;
+    const update = () => estimateGas(to, amount).then(fee => { if (!stopped && fee) setLiveGas(fee); });
+    update();
+    const timer = setInterval(update, 15000);
+    return () => { stopped = true; clearInterval(timer); };
+  }, [isOpen, to, amount, txResult, isExecuting]);
+
+  const fee = liveGas || estimatedGas;
   return (
     <AnimatePresence>
       {isOpen && (
@@ -132,10 +150,10 @@ export default function ConfirmModal({
                           </div>
                         </div>
                       )}
-                      {estimatedGas && (
+                      {(
                         <div className="flex justify-between items-center pt-2 border-t border-slate-200">
-                          <span className="text-sm text-slate-500">Est. Gas</span>
-                          <span className="text-sm text-slate-600">{estimatedGas} zkLTC</span>
+                          <span className="text-sm text-slate-500">Est. network fee{liveGas && ' (live)'}</span>
+                          <span className="text-sm text-slate-600">{fee ? `~${Number(fee).toFixed(10).replace(/\.?0+$/, '')} zkLTC` : 'Checking...'}</span>
                         </div>
                       )}
                     </div>

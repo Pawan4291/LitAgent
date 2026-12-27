@@ -37,7 +37,7 @@ export default function LiveTicker() {
     { label: '💨 Gas Price', value: `${gasPrice} Gwei`, color: '#f59e0b' },
     { label: '⚡ Powered by', value: 'Arbitrum Orbit + BitcoinOS', color: '#ec4899' },
     { label: '🔒 Settlement', value: 'Litecoin L1', color: '#84cc16' },
-    { label: '🤖 AI Model', value: 'Claude 3.5 Haiku', color: '#a78bfa' },
+    { label: '🤖 AI Model', value: 'GPT-OSS 120B (Groq)', color: '#a78bfa' },
     { label: '🚀 Status', value: 'Testnet Live', color: '#22c55e' },
   ];
 
