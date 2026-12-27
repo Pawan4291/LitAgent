@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import QRCode from 'qrcode';
+import { ethers } from 'ethers';
 import { useWalletContext } from '../components/WalletContext';
 import { sendZkLTC, isValidAddress } from '../services/ethers';
 import { STORAGE_KEYS } from '../config/constants';
@@ -25,6 +26,49 @@ export default function Request() {
   const [status, setStatus] = useState('');
   const [hash, setHash] = useState('');
   const [busy, setBusy] = useState(false);
+
+  const [waiting, setWaiting] = useState(false);
+  const [received, setReceived] = useState('');
+  const [notice, setNotice] = useState('');
+
+  // Soundbox: watch the balance and announce when it goes up by the amount
+  useEffect(() => {
+    if (!waiting || !wallet.account) return;
+    const provider = new ethers.JsonRpcProvider(LITVM_CHAIN.rpcUrl);
+    const account = wallet.account;
+    const started = Date.now();
+    let base: bigint | null = null;
+    let timer: number;
+    let stopped = false;
+
+    const check = async () => {
+      try {
+        const balance = await provider.getBalance(account);
+        if (stopped) return;
+        if (base === null) {
+          base = balance;
+          setNotice('Ready. Ask the payer to scan now.');
+        } else if (balance - base >= ethers.parseEther(amount)) {
+          setReceived(amount);
+          setWaiting(false);
+          window.speechSynthesis?.speak(new SpeechSynthesisUtterance(`Received ${amount} L T C`));
+          wallet.refreshBalance();
+          return;
+        }
+      } catch {
+        if (!stopped) setNotice('Network is slow, still trying...');
+      }
+      if (Date.now() - started > 300000) {
+        setNotice('Stopped after 5 minutes. Check your balance.');
+        return setWaiting(false);
+      }
+      timer = window.setTimeout(check, 5000);
+    };
+    check();
+    return () => { stopped = true; clearTimeout(timer); provider.destroy(); };
+  }, [waiting, wallet.account]);
+
+  useEffect(() => { setWaiting(false); setReceived(''); setNotice(''); }, [amount, note, wallet.account]);
 
   const valid = Number(amount) > 0;
   const link = wallet.account && valid
@@ -89,9 +133,21 @@ export default function Request() {
           <>
             <input className={input} type="number" min="0" step="any" placeholder="Amount in zkLTC" value={amount} onChange={e => setAmount(e.target.value)} />
             <input className={input} maxLength={80} placeholder="Note (optional)" value={note} onChange={e => setNote(e.target.value)} />
-            {qr && link && (
+            {received && (
+              <div className="p-6 rounded-2xl bg-green-500 text-white text-center">
+                <p className="text-5xl">✅</p>
+                <p className="text-2xl font-black">{received} zkLTC</p>
+                <p className="font-semibold">Payment received</p>
+                <button className="mt-3 text-sm underline" onClick={() => setReceived('')}>Next payment</button>
+              </div>
+            )}
+            {qr && link && !received && (
               <>
                 <img src={qr} alt="Payment QR code" className="mx-auto w-64" />
+                <button className={button} style={gradient} onClick={() => { setNotice('Getting ready...'); setWaiting(!waiting); }}>
+                  {waiting ? 'Stop waiting' : '🔊 Wait for payment'}
+                </button>
+                {notice && <p className="text-center text-sm text-slate-500">{notice}</p>}
                 <button className={button} style={gradient} onClick={() => { navigator.clipboard.writeText(link); setCopied(true); }}>{copied ? 'Link copied' : 'Copy link'}</button>
                 <a className="block text-center text-sm text-blue-600 font-semibold" href={qr} download="litagent-request.png">Download QR</a>
               </>
