@@ -1,3 +1,5 @@
+import { getPush, sendPush } from '../_push.js';
+
 async function sendEmail(to, subject, text) {
   try {
     await fetch('https://api.resend.com/emails', {
@@ -57,8 +59,8 @@ export default async function handler(req, res) {
         headers: { Authorization: `Bearer ${UPSTASH_TOKEN}` },
       });
       const prefsData = await prefsRes.json();
-      const prefs = prefsData.result ? JSON.parse(prefsData.result) : null;
-      if (!prefs || (!prefs.email && !prefs.telegramChatId)) continue;
+      const prefs = prefsData.result ? JSON.parse(prefsData.result) : {};
+      if (!prefs.email && !prefs.telegramChatId && !(await getPush(owner))) continue;
 
       if (prefs.lowBalanceThreshold > 0) {
         try {
@@ -77,6 +79,7 @@ export default async function handler(req, res) {
             const msg = `LitAgent Alert: Your balance dropped below ${prefs.lowBalanceThreshold} zkLTC (currently ${balanceEth.toFixed(6)} zkLTC).`;
             if (prefs.email) await sendEmail(prefs.email, 'LitAgent Low Balance Alert', msg);
             if (prefs.telegramChatId) await sendTelegram(prefs.telegramChatId, msg);
+            await sendPush(owner, msg);
             sent++;
 
             prefs.lastBalanceAlertAt = now;
@@ -109,6 +112,7 @@ export default async function handler(req, res) {
         const msg = `LitAgent Reminder: ${reminder.label}${reminder.amount ? ` — ${reminder.amount} zkLTC` : ''}${reminder.to ? ` to ${reminder.to}` : ''}`;
         if (prefs.email) await sendEmail(prefs.email, 'LitAgent Reminder', msg);
         if (prefs.telegramChatId) await sendTelegram(prefs.telegramChatId, msg);
+        await sendPush(owner, msg);
         sent++;
 
         reminder.notifiedAt = Date.now();

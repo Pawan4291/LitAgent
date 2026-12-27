@@ -1,3 +1,5 @@
+import { getPush, savePush, removePush, sendPush } from '../_push.js';
+
 export default async function handler(req, res) {
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
@@ -13,6 +15,25 @@ export default async function handler(req, res) {
       const { owner, email, telegramChatId, lowBalanceThreshold } = req.body;
       if (!owner) { res.status(400).json({ error: 'Missing owner' }); return; }
 
+      // turning browser notifications on or off
+      if ('push' in req.body) {
+        const id = owner.toLowerCase();
+        const { push } = req.body;
+        if (push) {
+          if (!String(push.endpoint).startsWith('https://')) { res.status(400).json({ error: 'Invalid subscription' }); return; }
+          await savePush(id, push);
+          await fetch(`${UPSTASH_URL}/sadd/notifyPrefs:allOwners/${id}`, {
+            headers: { Authorization: `Bearer ${UPSTASH_TOKEN}` },
+          });
+          const tested = await sendPush(id, 'Notifications are on for this device.');
+          res.status(200).json({ success: true, tested });
+        } else {
+          await removePush(id);
+          res.status(200).json({ success: true });
+        }
+        return;
+      }
+
       const record = {
         email: email || null,
         telegramChatId: telegramChatId || null,
@@ -26,7 +47,7 @@ export default async function handler(req, res) {
         body: JSON.stringify(record),
       });
 
-      if (email || telegramChatId) {
+      if (email || telegramChatId || (await getPush(owner.toLowerCase()))) {
         await fetch(`${UPSTASH_URL}/sadd/notifyPrefs:allOwners/${owner.toLowerCase()}`, {
           headers: { Authorization: `Bearer ${UPSTASH_TOKEN}` },
         });

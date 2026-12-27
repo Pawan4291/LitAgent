@@ -1,6 +1,7 @@
 import { motion } from 'framer-motion';
 import { Settings as SettingsIcon, ExternalLink, MessageSquare, Zap } from 'lucide-react';
 import SafetySettings from '../components/SafetySettings';
+import PushToggle from '../components/PushToggle';
 import { LITVM_CHAIN } from '../config/litvm';
 
 export default function Settings() {
@@ -45,6 +46,7 @@ export default function Settings() {
           transition={{ delay: 0.1 }}
         >
           <SafetySettings />
+          <PushToggle />
         </motion.div>
 
         {/* Network info */}
