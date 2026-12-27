@@ -78,6 +78,35 @@ export async function sendZkLTC(
   }
 }
 
+export interface Simulation { status: 'ok' | 'fail' | 'unknown'; message: string; }
+
+// dry run of a transfer: nothing is signed or sent
+export async function simulateTransfer(to: string, amount: string): Promise<Simulation> {
+  try {
+    const [from] = await window.ethereum.request({ method: 'eth_accounts' });
+    const value = ethers.parseEther(String(amount));
+    const [balance, price, code] = await Promise.all([
+      rpcRead('eth_getBalance', [from, 'latest']),
+      rpcRead('eth_gasPrice', []),
+      rpcRead('eth_getCode', [to, 'latest']),
+    ]);
+    // same gas limit and price that sendZkLTC uses
+    if (BigInt(balance) < value + 100000n * BigInt(price) * 2n) {
+      return { status: 'fail', message: 'Not enough balance for the amount plus gas.' };
+    }
+    await rpcRead('eth_call', [{ from, to, value: ethers.toQuantity(value) }, 'latest']);
+    return {
+      status: 'ok',
+      message: code === '0x' ? 'Simulation passed.' : 'Simulation passed. Note: the recipient is a smart contract, not a normal wallet.',
+    };
+  } catch (error: any) {
+    if (/revert|insufficient funds/i.test(JSON.stringify(error) + error?.message)) {
+      return { status: 'fail', message: 'This transaction would fail on-chain.' };
+    }
+    return { status: 'unknown', message: 'Could not simulate (network busy). You can still continue.' };
+  }
+}
+
 // live network fee for a plain transfer; returns '' if it cannot be estimated
 export async function estimateGas(to: string, _amount: string): Promise<string> {
   try {

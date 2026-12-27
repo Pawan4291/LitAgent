@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { estimateGas } from '../services/ethers';
+import { estimateGas, simulateTransfer, Simulation } from '../services/ethers';
 import { AlertTriangle, CheckCircle, X, Send, Loader2, ExternalLink } from 'lucide-react';
 import { AgentAction } from '../services/claude';
 import { nameFor } from '../services/contacts';
@@ -41,6 +41,15 @@ export default function ConfirmModal({
   }, [isOpen, to, amount, txResult, isExecuting]);
 
   const fee = liveGas || estimatedGas;
+  const [sim, setSim] = useState<Simulation | null>(null);
+
+  useEffect(() => {
+    setSim(null);
+    if (!isOpen || !to || !amount) return;
+    let stopped = false;
+    simulateTransfer(to, amount).then(result => { if (!stopped) setSim(result); });
+    return () => { stopped = true; };
+  }, [isOpen, to, amount]);
   return (
     <AnimatePresence>
       {isOpen && (
@@ -158,6 +167,15 @@ export default function ConfirmModal({
                       )}
                     </div>
 
+                    {/* Simulation result */}
+                    <p className={`p-3 rounded-xl border text-xs font-semibold ${
+                      sim?.status === 'ok' ? 'bg-green-50 border-green-200 text-green-700'
+                        : sim?.status === 'fail' ? 'bg-red-50 border-red-200 text-red-700'
+                        : 'bg-slate-50 border-slate-200 text-slate-600'
+                    }`}>
+                      {!sim ? '🧪 Simulating...' : `${sim.status === 'ok' ? '✅' : sim.status === 'fail' ? '❌' : '⚠️'} ${sim.message}`}
+                    </p>
+
                     {/* Warning */}
                     <div className="flex gap-2 p-3 rounded-xl bg-amber-50 border border-amber-200">
                       <AlertTriangle className="w-4 h-4 text-amber-500 flex-shrink-0 mt-0.5" />
@@ -179,7 +197,7 @@ export default function ConfirmModal({
                         whileHover={{ scale: 1.02 }}
                         whileTap={{ scale: 0.98 }}
                         onClick={onConfirm}
-                        disabled={isExecuting}
+                        disabled={isExecuting || !sim || sim.status === 'fail'}
                         className="flex-1 py-3 rounded-2xl font-bold text-white shadow-lg transition-all disabled:opacity-60"
                         style={{
                           background: 'linear-gradient(135deg, #3b82f6 0%, #8b5cf6 100%)',
