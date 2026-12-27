@@ -56,8 +56,7 @@ export async function sendZkLTC(
         to,
         value: ethers.toQuantity(ethers.parseEther(String(amount))),
         gas: ethers.toQuantity(100000),
-        maxFeePerGas: ethers.toQuantity(gasPrice * 2n),
-        maxPriorityFeePerGas: ethers.toQuantity(gasPrice),
+        gasPrice: ethers.toQuantity(gasPrice * 2n),
       }],
     });
 
