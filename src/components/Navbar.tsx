@@ -1,6 +1,6 @@
 import { NavLink } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { MessageSquare, Clock, History, Settings, BookUser } from 'lucide-react';
+import { MessageSquare, Clock, History, Settings, BookUser, QrCode } from 'lucide-react';
 import WalletConnect from './WalletConnect';
 import LiveTicker from './LiveTicker';
 
@@ -9,6 +9,7 @@ const NAV_ITEMS = [
   { to: '/history', label: 'History', icon: History },
   { to: '/automations', label: 'Automate', icon: Clock },
   { to: '/contacts', label: 'Contacts', icon: BookUser },
+  { to: '/request', label: 'Request', icon: QrCode },
   { to: '/settings', label: 'Settings', icon: Settings },
 ];
 
