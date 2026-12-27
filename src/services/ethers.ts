@@ -384,12 +384,22 @@ async function getFreshFees() {
   return { maxFeePerGas: baseFee * 2n, maxPriorityFeePerGas: baseFee };
 }
 
+// turns the position in the buyer's list into the contract's global escrow id
+async function globalEscrowId(buyer: string, index: number): Promise<bigint> {
+  const contract = new ethers.Contract(
+    import.meta.env.VITE_ESCROW_CONTRACT,
+    ["function buyerEscrows(address, uint256) view returns (uint256)"],
+    getRpcProvider()
+  );
+  return contract.buyerEscrows(buyer, index);
+}
+
 export async function releaseEscrow(escrowId: number): Promise<{ hash: string; success: boolean; error?: string }> {
   try {
     const accounts = await window.ethereum.request({ method: 'eth_requestAccounts' });
     const from = accounts[0];
     const iface = new ethers.Interface(["function release(uint256 _escrowId) external"]);
-    const data = iface.encodeFunctionData('release', [BigInt(escrowId)]);
+    const data = iface.encodeFunctionData('release', [await globalEscrowId(from, escrowId)]);
     const fees = await getFreshFees();
     const txHash = await window.ethereum.request({
       method: 'eth_sendTransaction',
@@ -410,7 +420,7 @@ export async function refundEscrow(escrowId: number): Promise<{ hash: string; su
     const accounts = await window.ethereum.request({ method: 'eth_requestAccounts' });
     const from = accounts[0];
     const iface = new ethers.Interface(["function refund(uint256 _escrowId) external"]);
-    const data = iface.encodeFunctionData('refund', [BigInt(escrowId)]);
+    const data = iface.encodeFunctionData('refund', [await globalEscrowId(from, escrowId)]);
     const fees = await getFreshFees();
     const txHash = await window.ethereum.request({
       method: 'eth_sendTransaction',
