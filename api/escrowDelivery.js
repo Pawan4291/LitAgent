@@ -10,7 +10,7 @@ export default async function handler(req, res) {
 
   try {
     if (req.method === 'POST') {
-      const { seller, buyer, note, label } = req.body;
+      const { seller, buyer, note, label, deadline } = req.body;
       if (!seller || !buyer || !note) {
         res.status(400).json({ error: 'Missing seller, buyer, or note' });
         return;
@@ -23,6 +23,7 @@ export default async function handler(req, res) {
         buyer: buyer.toLowerCase(),
         note,
         label: label || '',
+        deadline: String(deadline || ''),
         submittedAt: Date.now(),
       };
 

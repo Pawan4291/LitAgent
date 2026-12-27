@@ -1,6 +1,7 @@
-import { useState, useRef, KeyboardEvent } from 'react';
+import { useState, useRef, useEffect, KeyboardEvent } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Send, Mic, Sparkles, ChevronDown, Trash2, Bookmark, BookmarkPlus } from 'lucide-react';
+import { Send, Mic, Sparkles, ChevronDown, Trash2, Bookmark, BookmarkPlus, Share2 } from 'lucide-react';
+import { applyContacts } from '../services/contacts';
 import { startVoice } from '../services/voice';
 import { TemplateRecord, saveTemplate, deleteTemplate } from '../services/templates';
 
@@ -31,6 +32,25 @@ export default function ChatInput({ onSend, isLoading, isConnected, onClearHisto
   const [input, setInput] = useState('');
   const [showQuick, setShowQuick] = useState(false);
   const [listening, setListening] = useState(false);
+  const [sharedId, setSharedId] = useState('');
+
+  // A shared template link only fills the box. It is never sent automatically.
+  useEffect(() => {
+    const shared = new URLSearchParams(window.location.search).get('template');
+    if (!shared) return;
+    window.history.replaceState({}, '', window.location.pathname);
+    if (window.confirm(`Someone shared this template with you:\n\n${shared}\n\nCheck any address and amount. Put it in the message box?`)) {
+      setInput(shared.slice(0, 500));
+    }
+  }, []);
+
+  const shareTemplate = (id: string, command: string) => {
+    // contact names are swapped for addresses, because the receiver does not have your contacts
+    const link = `${window.location.origin}/app?${new URLSearchParams({ template: applyContacts(command) })}`;
+    navigator.clipboard.writeText(link);
+    setSharedId(id);
+    setTimeout(() => setSharedId(''), 2000);
+  };
 
   const stopRef = useRef<(() => void) | null>(null);
   const busyRef = useRef(false);
@@ -139,6 +159,9 @@ export default function ChatInput({ onSend, isLoading, isConnected, onClearHisto
                 >
                   <Bookmark className="w-3 h-3" />
                   {t.label}
+                </button>
+                <button onClick={() => shareTemplate(t.id, t.command)} className="ml-1 text-amber-500 hover:text-blue-600" title="Copy share link">
+                  {sharedId === t.id ? 'Copied' : <Share2 className="w-3 h-3" />}
                 </button>
                 <button
                   onClick={async () => {

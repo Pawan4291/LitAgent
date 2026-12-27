@@ -48,13 +48,13 @@ export default function Automations() {
 
   useEffect(() => { refreshSellerEscrows(); refreshDeliveries(); refreshMySubmissions(); }, [refreshSellerEscrows, refreshDeliveries, refreshMySubmissions]);
 
-  const alreadySubmitted = (buyer: string, label: string) =>
-    mySubmissions.some((d) => d.buyer.toLowerCase() === buyer.toLowerCase() && d.label === label);
+  const alreadySubmitted = (buyer: string, deadline: string) =>
+    mySubmissions.some((d) => d.buyer.toLowerCase() === buyer.toLowerCase() && d.deadline === deadline);
 
-  const handleSubmitDelivery = async (seller: string, buyer: string, label: string) => {
+  const handleSubmitDelivery = async (seller: string, buyer: string, label: string, deadline: string) => {
     const note = window.prompt('Paste a link or note describing the delivered work:');
     if (!note) return;
-    const ok = await submitDelivery(seller, buyer, note, label);
+    const ok = await submitDelivery(seller, buyer, note, label, deadline);
     if (ok) { alert('Delivery submitted! The buyer will see it.'); refreshMySubmissions(); }
   };
 
@@ -416,11 +416,12 @@ const formatInterval = (s: any) => {
                       <p className="text-sm font-semibold text-slate-700">
                         {(Number(e.amount) / 1e18)} zkLTC from <span className="font-mono text-xs">{e.buyer.slice(0,8)}...{e.buyer.slice(-4)}</span>
                       </p>
+                      <p className="text-xs text-slate-400">Due: {new Date(Number(e.deadline) * 1000).toLocaleString()}</p>
                     </div>
-                    <button onClick={() => handleSubmitDelivery(wallet.account!, e.buyer, e.label)}
-                      disabled={alreadySubmitted(e.buyer, e.label)}
+                    <button onClick={() => handleSubmitDelivery(wallet.account!, e.buyer, e.label, String(e.deadline))}
+                      disabled={alreadySubmitted(e.buyer, String(e.deadline))}
                       className="px-3 py-1.5 rounded-xl bg-blue-500 text-white text-xs font-semibold hover:bg-blue-600 flex-shrink-0 disabled:opacity-50 disabled:cursor-not-allowed disabled:bg-slate-300">
-                      {alreadySubmitted(e.buyer, e.label) ? 'Submitted' : 'Submit Work'}
+                      {alreadySubmitted(e.buyer, String(e.deadline)) ? 'Submitted' : 'Submit Work'}
                     </button>
                   </div>
                 ))}
@@ -451,6 +452,9 @@ const formatInterval = (s: any) => {
                           </span>
                         </div>
                         <p className="text-xs font-medium text-slate-600">{e.label}</p>
+                        {deliveries.filter((d) => d.deadline === String(e.deadline) && d.seller.toLowerCase() === e.seller.toLowerCase()).map((d) => (
+                          <p key={d.id} className="text-xs text-emerald-700 break-all">📦 {d.note}</p>
+                        ))}
                         <p className="text-sm font-semibold text-slate-700">
                           {(Number(e.amount) / 1e18)} zkLTC → <span className="font-mono text-xs">{e.seller.slice(0, 8)}...{e.seller.slice(-4)}</span>
                         </p>
