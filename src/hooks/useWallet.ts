@@ -1,4 +1,3 @@
-
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { getBalance, switchToLitVM, registerWallet } from '../services/ethers';
 import { LITVM_CHAIN } from '../config/litvm';
@@ -43,6 +42,11 @@ const updateBalance = useCallback(async (address: string) => {
 
   const connect = useCallback(async () => {
     if (!window.ethereum) {
+      // phones (and the installed app) have no extension: open this page inside MetaMask
+      if (/Android|iPhone|iPad/i.test(navigator.userAgent)) {
+        window.location.href = `https://metamask.app.link/dapp/${window.location.host}${window.location.pathname}${window.location.search}`;
+        return;
+      }
       setState((prev) => ({
         ...prev,
         error: 'MetaMask not found. Please install MetaMask.',
