@@ -41,7 +41,7 @@ export default function NetworkStatus() {
       }
     };
     fetch();
-    const interval = setInterval(fetch, 12000);
+    const interval = setInterval(fetch, 60000);
     return () => clearInterval(interval);
   }, []);
 

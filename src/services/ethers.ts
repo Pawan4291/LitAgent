@@ -27,32 +27,55 @@ export async function getBalance(address: string): Promise<string> {
   }
 }
 
+// retries read-only RPC calls when the network says "too many requests"
+async function rpcRead(method: string, params: unknown[]): Promise<any> {
+  for (let attempt = 0; ; attempt++) {
+    try {
+      return await getRpcProvider().send(method, params);
+    } catch (error) {
+      if (attempt >= 3) throw error;
+      await new Promise(r => setTimeout(r, 2000 * (attempt + 1)));
+    }
+  }
+}
+
 export async function sendZkLTC(
   to: string,
   amount: string
 ): Promise<{ hash: string; success: boolean; error?: string }> {
+  let hash = '';
   try {
     if (!window.ethereum) throw new Error('MetaMask not found');
-    const provider = new ethers.BrowserProvider(window.ethereum);
-    const signer = await provider.getSigner();
+    const [from] = await window.ethereum.request({ method: 'eth_requestAccounts' });
+    const gasPrice = BigInt(await rpcRead('eth_gasPrice', []));
 
-    const value = ethers.parseEther(String(amount));
-    const gasPrice = await provider.getFeeData();
-
-    const tx = await signer.sendTransaction({
-      to,
-      value,
-     gasLimit: 100000n,
-      maxFeePerGas: gasPrice.maxFeePerGas,
-      maxPriorityFeePerGas: gasPrice.maxPriorityFeePerGas,
+    hash = await window.ethereum.request({
+      method: 'eth_sendTransaction',
+      params: [{
+        from,
+        to,
+        value: ethers.toQuantity(ethers.parseEther(String(amount))),
+        gas: ethers.toQuantity(100000),
+        maxFeePerGas: ethers.toQuantity(gasPrice * 2n),
+        maxPriorityFeePerGas: ethers.toQuantity(gasPrice),
+      }],
     });
 
-    await tx.wait();
-
-    return { hash: tx.hash, success: true };
+    for (let i = 0; i < 30; i++) {
+      await new Promise(r => setTimeout(r, 3000));
+      const receipt = await rpcRead('eth_getTransactionReceipt', [hash]).catch(() => null);
+      if (receipt) {
+        return Number(receipt.status) === 1
+          ? { hash, success: true }
+          : { hash, success: false, error: 'Transaction failed on-chain' };
+      }
+    }
+    return { hash, success: false, error: `Sent but not confirmed yet. Do NOT send again. Check the explorer: ${hash}` };
   } catch (error: any) {
     console.error('Send error:', error);
-    return { hash: '', success: false, error: error.message || 'Transaction failed' };
+    const text = JSON.stringify(error) + error?.message;
+    const limited = /rate limit|429|-32005/i.test(text);
+    return { hash, success: false, error: limited ? 'The network is busy (rate limited). Wait a minute and try again.' : error?.message || 'Transaction failed' };
   }
 }
 
