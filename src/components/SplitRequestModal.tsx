@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import ContactPicker from './ContactPicker';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X, Users, Link2, Plus, Trash2 } from 'lucide-react';
 
@@ -204,6 +205,7 @@ export default function SplitRequestModal({
               <label className="text-xs font-semibold text-slate-500 mb-1 block">
                 RECIPIENTS ({recipients.length})
               </label>
+              <ContactPicker onPick={setNewAddress} />
               <div className="flex gap-2 mb-2">
                 <input
                   type="text"

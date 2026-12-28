@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import ContactPicker from './ContactPicker';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X, Send, Plus, Trash2 } from 'lucide-react';
 
@@ -177,6 +178,7 @@ export default function BulkPayoutModal({
               <label className="text-xs font-semibold text-slate-500 mb-1 block">
                 RECIPIENTS ({recipients.length}/{MAX_RECIPIENTS})
               </label>
+              <ContactPicker onPick={setNewAddress} />
               <div className="flex gap-2 mb-2">
                 <input
                   type="text"

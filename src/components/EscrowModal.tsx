@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import ContactPicker from './ContactPicker';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X, ShieldCheck } from 'lucide-react';
 
@@ -68,6 +69,7 @@ export default function EscrowModal({ isOpen, initialTo, initialAmount, availabl
 
             <div className="mb-4">
               <label className="text-xs font-semibold text-slate-500 mb-1 block">SELLER ADDRESS</label>
+              <ContactPicker onPick={setSeller} />
               <input type="text" value={seller} onChange={(e) => setSeller(e.target.value)} placeholder="0x wallet address"
                 className="w-full px-3 py-2.5 rounded-2xl border border-slate-200 bg-slate-50 text-sm font-mono focus:outline-none focus:border-amber-400" />
             </div>
