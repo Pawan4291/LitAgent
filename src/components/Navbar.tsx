@@ -1,6 +1,6 @@
 import { NavLink } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { MessageSquare, Clock, History, Settings, BookUser, QrCode } from 'lucide-react';
+import { MessageSquare, Clock, History, Settings, BookUser, QrCode, PieChart } from 'lucide-react';
 import WalletConnect from './WalletConnect';
 import LiveTicker from './LiveTicker';
 
@@ -10,6 +10,7 @@ const NAV_ITEMS = [
   { to: '/automations', label: 'Automate', icon: Clock },
   { to: '/contacts', label: 'Contacts', icon: BookUser },
   { to: '/request', label: 'Request', icon: QrCode },
+  { to: '/portfolio', label: 'Portfolio', icon: PieChart },
   { to: '/settings', label: 'Settings', icon: Settings },
 ];
 
@@ -55,7 +56,7 @@ export default function Navbar() {
                 <motion.div
                   whileHover={{ scale: 1.03 }}
                   whileTap={{ scale: 0.97 }}
-                  className={`relative flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold transition-colors duration-200 ${
+                  className={`relative flex items-center gap-1.5 px-2 lg:px-3 py-2 rounded-xl text-sm font-semibold transition-colors duration-200 ${
                     isActive ? 'text-white' : 'text-slate-500 hover:text-slate-700'
                   }`}
                 >
@@ -96,12 +97,12 @@ export default function Navbar() {
             {({ isActive }) => (
               <motion.div
                 whileTap={{ scale: 0.9 }}
-                className={`flex flex-col items-center gap-1 px-2 py-2 rounded-xl transition-all ${
+                className={`flex flex-col items-center gap-1 px-0.5 py-2 rounded-xl transition-all ${
                   isActive ? 'text-blue-600' : 'text-slate-400'
                 }`}
               >
                 <Icon className="w-5 h-5" />
-                <span className="text-xs font-semibold">{label}</span>
+                <span className="text-[10px] font-semibold">{label}</span>
                 {isActive && (
                   <motion.div
                     layoutId="mobileNavDot"
