@@ -48,7 +48,7 @@ export default async function handler(req, res) {
         headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
         body: JSON.stringify({
           model: 'openai/gpt-oss-120b',
-          max_tokens: Math.min(Number(maxTokens) || 512, 512),
+          max_tokens: Math.min(Number(maxTokens) || 1024, 1024),
           messages: [{ role: 'user', content: prompt }],
         }),
       });

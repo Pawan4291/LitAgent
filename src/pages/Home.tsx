@@ -148,6 +148,33 @@ export default function Home() {
       }
       const message = applyContacts(userMessage);
 
+      // batch: "send 0.001 to Alex and 0.002 to Bob" goes into one bulk transaction
+      const parts = [...message.matchAll(/(\d*\.?\d+)\s*(?:zk\s?ltc|ltc)?\s+to\s+([^\s,]+)/gi)];
+      const otherIntent = /every|daily|weekly|monthly|schedule|split|remind|escrow|request/i.test(userMessage);
+      if (parts.length > 1 && /^\s*(please\s+)?(send|pay)\b/i.test(userMessage) && !otherIntent) {
+        addUserMessage(userMessage);
+        const recipients = parts.map((p) => ({ amount: p[1], address: p[2].replace(/[.!?;]+$/, '') }));
+        const unknown = recipients.find((r) => !isValidAddress(r.address));
+        if (unknown) {
+          addAgentMessage(`❌ I don't know **${unknown.address}**. Nothing was sent. Type *show contacts* to check.`);
+          return;
+        }
+        if (recipients.length > 20) {
+          addAgentMessage('❌ A batch can have 20 payments at most.');
+          return;
+        }
+        const total = recipients.reduce((sum, r) => sum + Number(r.amount), 0);
+        const limit = JSON.parse(localStorage.getItem(STORAGE_KEYS.SETTINGS) || '{}').dailyLimit || 1;
+        if (total > limit) {
+          addAgentMessage(`⚠️ **Daily limit exceeded!** This batch is **${total.toFixed(6)} zkLTC** and your limit is **${limit} zkLTC**.`);
+          return;
+        }
+        setBulkAction({ action: 'bulk', recipients } as AgentAction);
+        setShowBulk(true);
+        addAgentMessage(`📦 **${recipients.length} payments** ready as one transaction, **${total.toFixed(6)} zkLTC** in total. Check them in the form.`);
+        return;
+      }
+
       const action = await processMessage(message, wallet.account || '', wallet.balance);
       if (!action) return;
 
@@ -678,7 +705,7 @@ const handleSplitConfirm = async (data: { description: string; recipients: { add
   isExecuting={isExecuting}
   txResult={txResult}
   onConfirm={handleConfirm}
-  onCancel={txResult?.success ? handleClose : handleCancel}
+  onCancel={txResult ? handleClose : handleCancel}
 />
       <ScheduleModal
   isOpen={showSchedule}

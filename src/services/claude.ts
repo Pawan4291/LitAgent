@@ -51,7 +51,7 @@ Response format:
   "error": null
 }`;
 
-async function callGroq(prompt: string, maxTokens = 512): Promise<string> {
+async function callGroq(prompt: string, maxTokens = 1024): Promise<string> {
   const response = await fetch('/api/ai', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
