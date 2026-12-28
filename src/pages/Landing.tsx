@@ -3,7 +3,7 @@ import { motion, useScroll, useTransform, AnimatePresence } from 'framer-motion'
 import { useNavigate } from 'react-router-dom';
 import { Zap, Shield, Clock, BarChart3, ArrowRight, Bot, Sparkles, Send, Brain, Bell, ShieldCheck } from 'lucide-react';
 
-const ROTATING_WORDS = ['Send zkLTC', 'Schedule Payments', 'Split Bills', 'Bulk Payouts', 'Remind You to Pay', 'Hold Funds in Escrow', 'Analyze Spending', 'Check Balance'];
+const ROTATING_WORDS = ['Send zkLTC', 'Listen to Your Voice', 'Pay by QR', 'Pay by Name', 'Schedule Payments', 'Split Bills', 'Bulk Payouts', 'Remind You to Pay', 'Hold Funds in Escrow', 'Analyze Spending', 'Check Balance'];
 
 const FEATURES = [
   {
@@ -65,7 +65,7 @@ const FEATURES = [
   {
     icon: BarChart3,
     title: 'AI Spending Stats',
-    desc: 'Claude analyzes your transaction history and gives you human-readable insights.',
+    desc: 'AI analyzes your transaction history and gives you human-readable insights.',
     color: '#10b981',
     bg: 'from-emerald-50 to-emerald-100/50',
     border: 'border-emerald-200',
@@ -82,6 +82,54 @@ const FEATURES = [
     icon: Zap,
     title: 'LitVM Native',
     desc: 'Built for LitVM LiteForge — Litecoin\'s EVM rollup. Powered by Arbitrum Orbit + BitcoinOS.',
+    color: '#ec4899',
+    bg: 'from-pink-50 to-pink-100/50',
+    border: 'border-pink-200',
+  },
+  {
+    icon: Bot,
+    title: 'Voice Commands',
+    desc: 'Speak your request. Payments wait for you to check them before sending.',
+    color: '#3b82f6',
+    bg: 'from-blue-50 to-blue-100/50',
+    border: 'border-blue-200',
+  },
+  {
+    icon: Shield,
+    title: 'Contact Book',
+    desc: 'Save names once, then send to Alex instead of a long 0x address.',
+    color: '#8b5cf6',
+    bg: 'from-purple-50 to-purple-100/50',
+    border: 'border-purple-200',
+  },
+  {
+    icon: Zap,
+    title: 'QR Payments',
+    desc: 'Show a QR code to get paid, and hear it announced when the money arrives.',
+    color: '#06b6d4',
+    bg: 'from-cyan-50 to-cyan-100/50',
+    border: 'border-cyan-200',
+  },
+  {
+    icon: Send,
+    title: 'Batch Payments',
+    desc: 'Pay several people in your own words with one signature.',
+    color: '#10b981',
+    bg: 'from-emerald-50 to-emerald-100/50',
+    border: 'border-emerald-200',
+  },
+  {
+    icon: ShieldCheck,
+    title: 'Safety Preview',
+    desc: 'Normal sends show a live fee estimate and a dry run before you confirm.',
+    color: '#f59e0b',
+    bg: 'from-amber-50 to-amber-100/50',
+    border: 'border-amber-200',
+  },
+  {
+    icon: BarChart3,
+    title: 'Portfolio',
+    desc: 'See your wallets, locked funds and LitAgent activity in one place.',
     color: '#ec4899',
     bg: 'from-pink-50 to-pink-100/50',
     border: 'border-pink-200',
@@ -267,7 +315,7 @@ export default function Landing() {
                 initial={{ opacity: 0, y: 30 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
-                transition={{ delay: i * 0.1 }}
+                transition={{ delay: (i % 3) * 0.1 }}
                 whileHover={{ y: -6, boxShadow: `0 20px 40px ${f.color}20` }}
                 className={`p-6 rounded-3xl bg-gradient-to-br ${f.bg} border ${f.border} transition-all duration-300`}
               >
@@ -382,7 +430,7 @@ export default function Landing() {
               Ready to talk to your wallet?
             </h2>
             <p className="text-slate-500 mb-8 max-w-md mx-auto">
-              Connect MetaMask, add your Claude API key, and start transacting with plain English.
+              Connect MetaMask, get free testnet zkLTC, and start transacting with plain English.
             </p>
 
             <motion.button
